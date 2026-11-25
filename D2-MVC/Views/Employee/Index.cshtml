@@ -29,32 +29,28 @@
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body">
 
-            <form asp-action="Index" method="get"
+            <form id="employeeSearchForm"
+                  asp-action="Index"
+                  method="get"
                   class="row g-3">
 
                 <div class="col-md-5">
                     <input type="text"
+                           id="searchInput"
                            name="search"
                            value="@ViewBag.Search"
                            class="form-control"
-                           placeholder="Search name or employee number" />
+                           placeholder="Search name, employee number or department" />
                 </div>
 
-                @* <div class="col-md-4">
-                    <select name="department" class="form-select">
+                <div class="col-md-4">
+                    <select id="departmentFilter"
+                            name="department"
+                            asp-items="ViewBag.Departments"
+                            class="form-select">
                         <option value="">All Departments</option>
-                        <option value="Human Resources">Human Resources</option>
-                        <option value="Finance">Finance</option>
-                        <option value="Operations">Operations</option>
-                        <option value="IT">IT</option>
                     </select>
-                </div> *@
-
-                <select name="department"
-                        asp-items="ViewBag.Departments"
-                        class="form-select">
-                    <option value="">All Departments</option>
-                </select>
+                </div>
 
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-dark">
@@ -68,82 +64,84 @@
                 </div>
 
             </form>
+
+            <div id="searchStatus"
+                 class="text-muted small mt-3"
+                 aria-live="polite">
+            </div>
         </div>
     </div>
 
     <div class="card shadow-sm border-0">
         <div class="card-body table-responsive">
 
-            <table class="table table-hover align-middle">
-
-                <thead>
-                    <tr>
-                        <th>Employee No.</th>
-                        <th>Full Name</th>
-                        <th>Department</th>
-                        <th>Designation</th>
-                        <th>Joining Date</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var employee in Model)
-                    {
-                        <tr>
-                            <td>@employee.EmployeeNumber</td>
-                            <td>@employee.FullName</td>
-                            <td>@employee.Department</td>
-                            <td>@employee.Designation</td>
-                            <td>@employee.JoiningDate.ToString("dd MMM yyyy")</td>
-
-                            <td>
-                                @if (employee.EmploymentStatus == "Active")
-                                {
-                                    <span class="badge bg-success">
-                                        Active
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">
-                                        @employee.EmploymentStatus
-                                    </span>
-                                }
-                            </td>
-
-                            <td>
-                                <div class="d-flex gap-2">
-
-                                    <a asp-action="Edit"
-                                       asp-route-id="@employee.Id"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Edit
-                                    </a>
-
-                                    <a asp-action="Delete"
-                                       asp-route-id="@employee.Id"
-                                       class="btn btn-sm btn-outline-danger">
-                                        Delete
-                                    </a>
-
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-
-            </table>
-
-            @if (!Model.Any())
-            {
-                <p class="text-center text-muted">
-                    No employees found.
-                </p>
-            }
+            <div id="employeeResults">
+                <partial name="_EmployeeTable" model="Model" />
+            </div>
 
         </div>
     </div>
 
 </div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            let searchTimer;
+
+            function loadEmployees() {
+
+                const search = $("#searchInput").val();
+                const department = $("#departmentFilter").val();
+
+                $("#searchStatus").text("Searching employees...");
+
+                $.ajax({
+                    url: '@Url.Action("Search", "Employee")',
+                    type: 'GET',
+                    data: {
+                        search: search,
+                        department: department
+                    },
+
+                    success: function (result) {
+                        $("#employeeResults").html(result);
+                        $("#searchStatus").text("Search completed.");
+                    },
+
+                    error: function () {
+                        $("#searchStatus").text(
+                            "Unable to load employees. Please try again."
+                        );
+                    }
+                });
+            }
+
+            // Wait 400 milliseconds after typing.
+            $("#searchInput").on("input", function () {
+                clearTimeout(searchTimer);
+
+                searchTimer = setTimeout(function () {
+                    loadEmployees();
+                }, 400);
+            });
+
+            // Search immediately when department changes.
+            $("#departmentFilter").on("change", function () {
+                clearTimeout(searchTimer);
+                loadEmployees();
+            });
+
+            // Prevent normal page reload when submitting the form.
+            $("#employeeSearchForm").on("submit", function (event) {
+                event.preventDefault();
+                clearTimeout(searchTimer);
+                loadEmployees();
+            });
+
+        });
+    </script>
+}

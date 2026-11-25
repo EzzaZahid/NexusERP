@@ -1,0 +1,199 @@
+﻿@model IEnumerable<NexusERP_D2.Models.ProjectTask>
+
+@{
+    ViewData["Title"] = "My Tasks";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">My Tasks</h2>
+        <p class="text-muted">
+            View your assigned work and update task progress.
+        </p>
+    </div>
+
+    <div id="taskMessage"></div>
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h5>No tasks assigned</h5>
+                <p class="text-muted mb-0">
+                    Your assigned tasks will appear here.
+                </p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var task in Model)
+            {
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body p-4">
+
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="badge bg-primary">
+                                    @task.Project?.ProjectName
+                                </span>
+
+                                <span class="badge @(task.Priority == "High"
+                                                                          ? "bg-danger"
+                                                                          : task.Priority == "Medium"
+                                                                              ? "bg-warning text-dark"
+                                                                              : "bg-secondary")">
+                                                                                             @task.Priority
+                                                                                         </span>
+                                                                                     </div>
+
+                            <h5 class="fw-bold">@task.Title</h5>
+
+                            <p class="text-muted">
+                                @(string.IsNullOrWhiteSpace(task.Description)
+                                                        ? "No description provided."
+                                                        : task.Description)
+                    </p>
+
+                            <p class="small mb-2">
+                                <strong>Due:</strong>
+                                @task.DueDate.ToString("dd MMM yyyy")
+                            </p>
+
+                            <p class="small mb-3">
+                                <strong>Current status:</strong>
+                                <span id="status-@task.Id">@task.Status</span>
+                            </p>
+
+                            <form class="task-status-form"
+                                  data-task-id="@task.Id"
+                                  asp-action="UpdateStatus"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="id" value="@task.Id" />
+
+                                <label class="form-label small fw-semibold">
+                                    Update progress
+                                </label>
+
+                                <select name="status" class="form-select mb-2">
+                                    <option value="In Progress"
+                                            selected="@(task.Status == "In Progress")">
+                                        In Progress
+                                    </option>
+                                    <option value="On Hold"
+                                            selected="@(task.Status == "On Hold")">
+                                        On Hold
+                                    </option>
+                                    <option value="Completed"
+                                            selected="@(task.Status == "Completed")">
+                                        Completed
+                                    </option>
+                                </select>
+
+                                <button type="submit"
+                                        class="btn btn-primary w-100">
+                                    Update Status
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+                }
+        </div>
+    }
+</div>
+
+
+
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@9.0.0/dist/browser/signalr.min.js"></script>
+
+    <script>
+        // AJAX: Update task status without reloading the page.
+        document.querySelectorAll(".task-status-form").forEach(form => {
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                const button = form.querySelector("button");
+                const message = document.getElementById("taskMessage");
+                const formData = new FormData(form);
+
+                const token = form.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                ).value;
+
+                button.disabled = true;
+                button.textContent = "Updating...";
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        body: formData,
+                        headers: {
+                            "RequestVerificationToken": token,
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.message || "Update failed."
+                        );
+                    }
+
+                    const taskId = form.dataset.taskId;
+
+                    document.getElementById("status-" + taskId)
+                        .textContent = result.status;
+
+                    message.innerHTML =
+                        '<div class="alert alert-success">' +
+                        result.message +
+                        '</div>';
+
+                } catch (error) {
+                    message.innerHTML =
+                        '<div class="alert alert-danger">' +
+                        error.message +
+                        '</div>';
+                } finally {
+                    button.disabled = false;
+                    button.textContent = "Update Status";
+                }
+            });
+        });
+
+        // SignalR: Receive real-time task assignment notifications.
+        const taskConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/taskHub")
+            .withAutomaticReconnect()
+            .build();
+
+        taskConnection.on("TaskAssigned", function (task) {
+            const message = document.getElementById("taskMessage");
+
+            message.innerHTML =
+                '<div class="alert alert-info">' +
+                'New task assigned: ' +
+                task.title + ' — ' + task.project +
+                '</div>';
+
+            setTimeout(() => location.reload(), 1500);
+        });
+
+        taskConnection.start()
+            .catch(error => console.error(
+                "Task SignalR connection failed:", error
+            ));
+    </script>
+}

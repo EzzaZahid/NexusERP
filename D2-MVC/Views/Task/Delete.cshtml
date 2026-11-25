@@ -1,0 +1,33 @@
+﻿@model NexusERP_D2.Models.ProjectTask
+
+@{
+    ViewData["Title"] = "Delete Task";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold">Delete Task</h2>
+    <p class="text-muted">Confirm removal of this task.</p>
+
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-body p-4">
+            <div class="alert alert-warning">
+                This action permanently deletes the task record.
+            </div>
+
+            <h4>@Model.Title</h4>
+            <p class="text-muted">Project: @Model.Project?.ProjectName</p>
+            <p>Assigned to: @Model.AssignedEmployee?.FullName</p>
+            <p>Status: @Model.Status</p>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <button type="submit" class="btn btn-danger">
+                    Confirm Delete
+                </button>
+                <a asp-action="Index" asp-route-projectId="@Model.ProjectId"
+                   class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

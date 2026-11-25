@@ -18,5 +18,6 @@ namespace NexusERP_D2.Repositories
         Task<bool> EmployeeNumberExistsAsync(
             string employeeNumber,
             int? excludeId = null);
+        Task<Employee?> GetByApplicationUserIdAsync(string userId);
     }
 }

@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using NexusERP_D2.Models;
 using NexusERP_D2.Models.ViewModels;
 using NexusERP_D2.Repositories;
+using NexusERP_D2.Hubs;
 
 namespace NexusERP_D2.Controllers
 {
@@ -13,13 +15,16 @@ namespace NexusERP_D2.Controllers
     {
         private readonly IEmployeeRepository _repository;
         private readonly IDepartmentRepository _departmentRepository;
+        private readonly IHubContext<NotificationHub> _hubContext;
 
         public EmployeeController(
             IEmployeeRepository employeeRepository,
-            IDepartmentRepository departmentRepository)
+            IDepartmentRepository departmentRepository,
+            IHubContext<NotificationHub> hubContext)
         {
             _repository = employeeRepository;
             _departmentRepository = departmentRepository;
+            _hubContext = hubContext;
         }
 
         // Employee listing and search
@@ -32,10 +37,8 @@ namespace NexusERP_D2.Controllers
             if (!string.IsNullOrWhiteSpace(search))
             {
                 employees = employees.Where(e =>
-                    e.FullName.Contains(
-                        search, StringComparison.OrdinalIgnoreCase) ||
-                    e.EmployeeNumber.Contains(
-                        search, StringComparison.OrdinalIgnoreCase))
+                    e.FullName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    e.EmployeeNumber.Contains(search, StringComparison.OrdinalIgnoreCase))
                     .ToList();
             }
 
@@ -49,10 +52,36 @@ namespace NexusERP_D2.Controllers
             ViewBag.Search = search;
             ViewBag.Department = department;
 
-            // Load departments for the Index filter too.
             await LoadDepartmentsAsync(department);
 
             return View(employees);
+        }
+
+        // AJAX employee search
+        [HttpGet]
+        public async Task<IActionResult> Search(
+            string? search,
+            string? department)
+        {
+            var employees = await _repository.GetAllAsync();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                employees = employees.Where(e =>
+                    e.FullName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    e.EmployeeNumber.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    e.Department.Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(department))
+            {
+                employees = employees
+                    .Where(e => e.Department == department)
+                    .ToList();
+            }
+
+            return PartialView("_EmployeeTable", employees);
         }
 
         // Display create form
@@ -108,6 +137,11 @@ namespace NexusERP_D2.Controllers
             };
 
             await _repository.AddAsync(employee);
+
+            await _hubContext.Clients.All.SendAsync(
+                "ReceiveNotification",
+                $"New employee added: {employee.FullName} ({employee.EmployeeNumber})"
+            );
 
             TempData["Success"] = "Employee added successfully.";
 
@@ -183,6 +217,11 @@ namespace NexusERP_D2.Controllers
 
             await _repository.UpdateAsync(employee);
 
+            await _hubContext.Clients.All.SendAsync(
+                "ReceiveNotification",
+                $"Employee updated: {employee.FullName} ({employee.EmployeeNumber})"
+            );
+
             TempData["Success"] = "Employee updated successfully.";
 
             return RedirectToAction(nameof(Index));
@@ -210,7 +249,15 @@ namespace NexusERP_D2.Controllers
             if (employee == null)
                 return NotFound();
 
+            string employeeName = employee.FullName;
+            string employeeNumber = employee.EmployeeNumber;
+
             await _repository.DeleteAsync(employee);
+
+            await _hubContext.Clients.All.SendAsync(
+                "ReceiveNotification",
+                $"Employee deleted: {employeeName} ({employeeNumber})"
+            );
 
             TempData["Success"] = "Employee deleted successfully.";
 

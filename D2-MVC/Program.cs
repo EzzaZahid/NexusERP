@@ -1,9 +1,10 @@
-using NexusERP_D2.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using NexusERP_D2.Authorization;
 using NexusERP_D2.Data;
 using NexusERP_D2.Models;
-
+using NexusERP_D2.Repositories;
 namespace NexusERP_D2
 {
     public class Program
@@ -25,10 +26,53 @@ namespace NexusERP_D2
             //
             builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
             //
+            builder.Services.AddScoped<ADOConnectedRepository>();
+            //
+            builder.Services.AddScoped<ADODisconnectedRepository>();
+            //
             builder.Services.AddScoped<IClientRepository, ClientRepository>();
+            builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
+            //
+            builder.Services.AddScoped<IDapperEmployeeRepository, DapperEmployeeRepository>();
+            //
+            builder.Services.AddScoped<SQLInjectionDemoRepository>();
+            //
+            builder.Services.AddScoped<IProjectTaskRepository, ProjectTaskRepository>();
+
             // MVC
             builder.Services.AddControllersWithViews();
 
+            // SignalR
+            builder.Services.AddSignalR();
+            ////
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy("ManageEmployeesPolicy", policy =>
+                {
+                    policy.RequireClaim("Permission", "ManageEmployees");
+                });
+
+                options.AddPolicy("EmployeeAccessPolicy", policy =>
+                {
+                    policy.AddRequirements(new EmployeeAccessRequirement());
+                });
+            });
+
+            builder.Services.AddSingleton<
+                IAuthorizationHandler,
+                EmployeeAccessHandler>();
+            
+            
+            // Session support
+            builder.Services.AddDistributedMemoryCache();
+
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(20);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            });
             // Identity
             builder.Services
                 .AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -54,23 +98,6 @@ namespace NexusERP_D2
 
             var app = builder.Build();
 
-            // Create application roles
-            //using (var scope = app.Services.CreateScope())
-            //{
-            //    var roleManager = scope.ServiceProvider
-            //        .GetRequiredService<RoleManager<IdentityRole>>();
-
-            //    string[] roles = { "Admin", "Employee" };
-
-            //    foreach (var role in roles)
-            //    {
-            //        if (!await roleManager.RoleExistsAsync(role))
-            //        {
-            //            await roleManager.CreateAsync(
-            //                new IdentityRole(role));
-            //        }
-            //    }
-            //}
 
             using (var scope = app.Services.CreateScope())
             {
@@ -91,13 +118,18 @@ namespace NexusERP_D2
 
             app.UseRouting();
 
+            app.UseSession();
+
             app.UseAuthentication();
             app.UseAuthorization();
+
 
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
-
+            //
+            app.MapHub<NexusERP_D2.Hubs.NotificationHub>("/notificationHub");
+            app.MapHub<NexusERP_D2.Hubs.TaskHub>("/taskHub");
             app.MapRazorPages();
 
             await app.RunAsync();

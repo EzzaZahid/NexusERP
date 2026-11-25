@@ -1,0 +1,101 @@
+﻿@model NexusERP_D2.Models.ViewModels.TransactionViewModel
+
+@{
+    ViewData["Title"] = "Database Transactions";
+    var employees = ViewBag.Employees as List<NexusERP_D2.Models.Employee>
+                    ?? new List<NexusERP_D2.Models.Employee>();
+}
+
+<div class="container mt-4">
+    <h2>Database Transaction Demonstration</h2>
+    <p class="text-muted">
+        Select employees and update their employment status using COMMIT or ROLLBACK.
+    </p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <form asp-controller="Transaction"
+          asp-action="UpdateStatus"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="NewStatus" class="form-label">
+                New Employment Status
+            </label>
+
+            <input asp-for="NewStatus"
+                   class="form-control"
+                   placeholder="e.g. Active, Inactive, On Leave" />
+
+            <span asp-validation-for="NewStatus"
+                  class="text-danger"></span>
+        </div>
+
+        <h5>Select Employees</h5>
+
+        @if (employees.Count == 0)
+        {
+            <div class="alert alert-info">No employees found.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Select</th>
+                            <th>Employee Number</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Current Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var employee in employees)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="checkbox"
+                                           name="SelectedEmployeeIds"
+                                           value="@employee.Id" />
+                                </td>
+                                <td>@employee.EmployeeNumber</td>
+                                <td>@employee.FullName</td>
+                                <td>@employee.Department</td>
+                                <td>@employee.EmploymentStatus</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit"
+                    name="SimulateRollback"
+                    value="false"
+                    class="btn btn-primary">
+                COMMIT Updates
+            </button>
+
+            <button type="submit"
+                    name="SimulateRollback"
+                    value="true"
+                    class="btn btn-warning">
+                Test ROLLBACK
+            </button>
+        </div>
+    </form>
+</div>

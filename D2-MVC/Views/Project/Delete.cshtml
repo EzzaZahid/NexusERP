@@ -1,0 +1,57 @@
+﻿@model NexusERP_D2.Models.Project
+
+@{
+    ViewData["Title"] = "Delete Project";
+}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-2">Delete Project</h2>
+    <p class="text-muted">Review the project before confirming deletion.</p>
+
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-body p-4">
+
+            <div class="alert alert-danger">
+                <strong>Warning:</strong> Deleting this project will also delete
+                its associated tasks because the database relationship uses cascade deletion.
+            </div>
+
+            <h4>@Model.ProjectName</h4>
+
+            <hr />
+
+            <dl class="row">
+                <dt class="col-sm-3">Project ID</dt>
+                <dd class="col-sm-9">@Model.Id</dd>
+
+                <dt class="col-sm-3">Client</dt>
+                <dd class="col-sm-9">@Model.Client?.Name</dd>
+
+                <dt class="col-sm-3">Manager</dt>
+                <dd class="col-sm-9">@Model.Manager?.FullName</dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9">@Model.Status</dd>
+
+                <dt class="col-sm-3">Tasks</dt>
+                <dd class="col-sm-9">@(Model.Tasks?.Count ?? 0)</dd>
+            </dl>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-danger">
+                        Confirm Delete
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>

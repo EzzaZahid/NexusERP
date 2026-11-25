@@ -1,0 +1,66 @@
+﻿@model List<NexusERP_D2.Models.Employee>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Employee No.</th>
+            <th>Full Name</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th>Joining Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model.Any())
+        {
+            @foreach (var employee in Model)
+            {
+                <tr>
+                    <td>@employee.EmployeeNumber</td>
+                    <td>@employee.FullName</td>
+                    <td>@employee.Department</td>
+                    <td>@employee.Designation</td>
+                    <td>@employee.JoiningDate.ToString("dd MMM yyyy")</td>
+                    <td>
+                        @if (employee.EmploymentStatus == "Active")
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                @employee.EmploymentStatus
+                            </span>
+                        }
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit"
+                               asp-route-id="@employee.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                Edit
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@employee.Id"
+                               class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                    No employees found.
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

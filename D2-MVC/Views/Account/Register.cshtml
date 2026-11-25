@@ -54,13 +54,14 @@
                                    class="form-label"></label>
 
                             <select asp-for="Department"
+                                    asp-items="ViewBag.Departments"
                                     class="form-select">
                                 <option value="">Select Department</option>
-                                <option>Human Resources</option>
-                                <option>Finance</option>
-                                <option>Operations</option>
-                                <option>IT</option>
                             </select>
+
+                            <span asp-validation-for="Department"
+                                  class="text-danger"></span>
+
 
                             <span asp-validation-for="Department"
                                   class="text-danger"></span>

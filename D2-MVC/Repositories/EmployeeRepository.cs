@@ -40,6 +40,12 @@ namespace NexusERP_D2.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<Employee?> GetByApplicationUserIdAsync(string userId)
+        {
+            return await _context.Employees
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.ApplicationUserId == userId);
+        }
         public async Task DeleteAsync(Employee employee)
         {
             _context.Employees.Remove(employee);

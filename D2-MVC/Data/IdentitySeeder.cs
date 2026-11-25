@@ -1,4 +1,4 @@
-﻿
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using NexusERP_D2.Models;
 
@@ -68,6 +68,28 @@ namespace NexusERP_D2.Data
             if (!await userManager.IsInRoleAsync(admin, "Admin"))
             {
                 await userManager.AddToRoleAsync(admin, "Admin");
+            }
+
+            //
+            // Assign a permission claim to the Admin user.
+            var adminClaims = await userManager.GetClaimsAsync(admin);
+
+            bool hasManageEmployeesClaim = adminClaims.Any(c =>
+                c.Type == "Permission" &&
+                c.Value == "ManageEmployees");
+
+            if (!hasManageEmployeesClaim)
+            {
+                var claimResult = await userManager.AddClaimAsync(
+                    admin,
+                    new Claim("Permission", "ManageEmployees"));
+
+                if (!claimResult.Succeeded)
+                {
+                    throw new Exception(
+                        string.Join(", ",
+                            claimResult.Errors.Select(e => e.Description)));
+                }
             }
         }
     }

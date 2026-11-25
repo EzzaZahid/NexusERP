@@ -1,8 +1,10 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using NexusERP_D2.Models;
 using NexusERP_D2.Models.ViewModels;
+using NexusERP_D2.Repositories;
 
 namespace NexusERP_D2.Controllers
 {
@@ -10,18 +12,22 @@ namespace NexusERP_D2.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IDepartmentRepository _departmentRepository;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            IDepartmentRepository departmentRepository)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _departmentRepository = departmentRepository;
         }
 
         [HttpGet]
-        public IActionResult Register()
+        public async Task<IActionResult> Register()
         {
+            await LoadDepartmentsAsync();
             return View();
         }
 
@@ -30,8 +36,27 @@ namespace NexusERP_D2.Controllers
         public async Task<IActionResult> Register(
             RegisterViewModel model)
         {
+            var departments = await _departmentRepository.GetAllAsync();
+
             if (!ModelState.IsValid)
+            {
+                await LoadDepartmentsAsync(model.Department);
                 return View(model);
+            }
+
+            // Verify that the selected department actually exists.
+            bool departmentExists = departments.Any(
+                d => d.Name == model.Department);
+
+            if (!departmentExists)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Department),
+                    "Please select a valid department.");
+
+                await LoadDepartmentsAsync(model.Department);
+                return View(model);
+            }
 
             var user = new ApplicationUser
             {
@@ -46,8 +71,21 @@ namespace NexusERP_D2.Controllers
 
             if (result.Succeeded)
             {
-                // Public registration always creates an Employee.
-                await _userManager.AddToRoleAsync(user, "Employee");
+                var roleResult = await _userManager.AddToRoleAsync(
+                    user, "Employee");
+
+                if (!roleResult.Succeeded)
+                {
+                    await _userManager.DeleteAsync(user);
+
+                    foreach (var error in roleResult.Errors)
+                    {
+                        ModelState.AddModelError("", error.Description);
+                    }
+
+                    await LoadDepartmentsAsync(model.Department);
+                    return View(model);
+                }
 
                 await _signInManager.SignInAsync(user, false);
 
@@ -59,7 +97,20 @@ namespace NexusERP_D2.Controllers
                 ModelState.AddModelError("", error.Description);
             }
 
+            await LoadDepartmentsAsync(model.Department);
             return View(model);
+        }
+
+        private async Task LoadDepartmentsAsync(
+            string? selectedDepartment = null)
+        {
+            var departments = await _departmentRepository.GetAllAsync();
+
+            ViewBag.Departments = new SelectList(
+                departments,
+                "Name",
+                "Name",
+                selectedDepartment);
         }
 
         [HttpGet]
@@ -102,6 +153,7 @@ namespace NexusERP_D2.Controllers
 
             return RedirectToAction("Index", "Home");
         }
+
         [HttpGet]
         public IActionResult AccessDenied()
         {

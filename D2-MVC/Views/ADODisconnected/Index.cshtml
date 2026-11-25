@@ -1,0 +1,127 @@
+﻿@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "ADO.NET Disconnected Architecture";
+}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-2">
+        ADO.NET Disconnected Architecture
+    </h2>
+
+    <p class="text-muted">
+        Retrieve data into memory using SqlDataAdapter,
+        DataSet and DataTable, then update the database.
+    </p>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="text-muted">Total Employees Loaded</h5>
+            <h2 class="fw-bold">@Model.Rows.Count</h2>
+            <small class="text-muted">
+                Retrieved using SqlDataAdapter.Fill()
+            </small>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white">
+            Employee Records (DataTable)
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Employee Number</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (System.Data.DataRow employee in Model.Rows)
+                    {
+                        <tr>
+                            <td>@employee["Id"]</td>
+                            <td>@employee["EmployeeNumber"]</td>
+                            <td>@employee["FullName"]</td>
+                            <td>@employee["Department"]</td>
+                            <td>@employee["Designation"]</td>
+                            <td>@employee["EmploymentStatus"]</td>
+
+                            <td>
+                                <form asp-action="UpdateStatus"
+                                      method="post"
+                                      class="d-flex gap-2">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@employee["Id"]" />
+
+                                    <select name="newStatus"
+                                            class="form-select form-select-sm"
+                                            required>
+                                        <option value="">
+                                            Select Status
+                                        </option>
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                        <option value="On Leave">On Leave</option>
+                                    </select>
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-primary">
+                                        Update
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted text-center">
+                    No employees found.
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <strong>ADO.NET methods demonstrated:</strong>
+        <ul class="mb-0 mt-2">
+            <li>DataSet — stores retrieved data in memory.</li>
+            <li>DataTable — holds employee records.</li>
+            <li>SqlDataAdapter.Fill() — retrieves records.</li>
+            <li>SqlCommandBuilder — generates SQL commands.</li>
+            <li>SqlDataAdapter.Update() — saves changes to SQL Server.</li>
+        </ul>
+    </div>
+
+</div>

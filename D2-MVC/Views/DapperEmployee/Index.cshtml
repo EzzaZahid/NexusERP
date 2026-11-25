@@ -1,0 +1,61 @@
+﻿@model IEnumerable<NexusERP_D2.Models.Employee>
+
+@{
+    ViewData["Title"] = "Dapper Employee Directory";
+}
+
+<div class="container mt-4">
+    <h2>Dapper Employee Directory</h2>
+    <p class="text-muted">
+        Employee records retrieved using Dapper and direct SQL queries.
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Employee Number</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Joining Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var employee in Model)
+                        {
+                            <tr>
+                                <td>@employee.EmployeeNumber</td>
+                                <td>@employee.FullName</td>
+                                <td>@employee.Department</td>
+                                <td>@employee.Designation</td>
+                                <td>@employee.JoiningDate.ToString("dd MMM yyyy")</td>
+                                <td>@employee.EmploymentStatus</td>
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@employee.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                No employees found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

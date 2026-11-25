@@ -1,0 +1,24 @@
+﻿@model NexusERP_D2.Models.Employee
+
+@{
+    ViewData["Title"] = "Employee Details";
+}
+
+<div class="container mt-4">
+    <h2>Employee Details</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p><strong>Employee Number:</strong> @Model.EmployeeNumber</p>
+            <p><strong>Name:</strong> @Model.FullName</p>
+            <p><strong>Department:</strong> @Model.Department</p>
+            <p><strong>Designation:</strong> @Model.Designation</p>
+            <p><strong>Joining Date:</strong> @Model.JoiningDate.ToString("dd MMM yyyy")</p>
+            <p><strong>Employment Status:</strong> @Model.EmploymentStatus</p>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back
+            </a>
+        </div>
+    </div>
+</div>

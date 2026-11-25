@@ -1,0 +1,91 @@
+﻿@model List<NexusERP_D2.Models.Employee>
+
+@{
+    ViewData["Title"] = "SQL Injection Prevention";
+}
+
+<div class="container mt-4">
+    <h2>SQL Injection Prevention</h2>
+    <p class="text-muted">
+        Test how parameterized SQL protects employee searches.
+    </p>
+
+    <div class="card shadow-sm p-4 mb-4">
+        <h5>Employee Search</h5>
+
+        <form asp-action="Search" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label">Enter employee name</label>
+                <input type="text"
+                       name="searchTerm"
+                       class="form-control"
+                       maxlength="100"
+                       placeholder="e.g. Maryam or ' OR '1'='1"
+                       required />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Search Employees
+            </button>
+        </form>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.SearchTerm != null)
+    {
+        <div class="alert alert-info">
+            Search term:
+            <strong>@ViewBag.SearchTerm</strong>
+            <br />
+            Records returned:
+            <strong>@ViewBag.ResultCount</strong>
+        </div>
+
+        <div class="card shadow-sm p-3">
+            <h5>Search Results</h5>
+
+            @if (Model != null && Model.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee Number</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var employee in Model)
+                            {
+                                <tr>
+                                    <td>@employee.Id</td>
+                                    <td>@employee.EmployeeNumber</td>
+                                    <td>@employee.FullName</td>
+                                    <td>@employee.Department</td>
+                                    <td>@employee.Designation</td>
+                                    <td>@employee.EmploymentStatus</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">No matching employees found.</p>
+            }
+        </div>
+    }
+</div>

@@ -19,7 +19,7 @@
 
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container">
 
             <a class="navbar-brand fw-bold"
@@ -31,14 +31,16 @@
             <button class="navbar-toggler"
                     type="button"
                     data-bs-toggle="collapse"
-                    data-bs-target="#mainNavbar">
-
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav me-auto">
 
                     <li class="nav-item">
                         <a class="nav-link"
@@ -48,8 +50,7 @@
                         </a>
                     </li>
 
-                    @if (User.Identity != null &&
-                                        User.Identity.IsAuthenticated)
+                    @if (User.Identity?.IsAuthenticated == true)
                     {
                         <li class="nav-item">
                             <a class="nav-link"
@@ -58,6 +59,183 @@
                                 Dashboard
                             </a>
                         </li>
+
+
+                        @if (User.IsInRole("Employee"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="MyTasks"
+                                   asp-action="Index">
+                                    My Tasks
+                                </a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle"
+                                   href="#"
+                                   id="adminMenu"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Administration
+                                </a>
+
+                                <ul class="dropdown-menu" aria-labelledby="adminMenu">
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Admin"
+                                           asp-action="Index">
+                                            User Management
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Employee"
+                                           asp-action="Index">
+                                            Manage Employees
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Department"
+                                           asp-action="Index">
+                                            Manage Departments
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Client"
+                                           asp-action="Index">
+                                            Manage Clients
+                                        </a>
+                                    </li>
+
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Project"
+                                           asp-action="Index">
+                                            Projects & Operations
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Task"
+                                           asp-action="Index">
+                                            Task Management
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider" /></li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="EmployeeAccount"
+                                           asp-action="Index">
+                                            Employee Account Linking
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle"
+                                   href="#"
+                                   id="demoMenu"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Web Technology Demos
+                                </a>
+
+                                <ul class="dropdown-menu" aria-labelledby="demoMenu">
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="ClaimsDemo"
+                                           asp-action="ManageEmployees">
+                                            Claims & Policy Authorization
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Serialization"
+                                           asp-action="Index">
+                                            Serialization
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Preferences"
+                                           asp-action="Index">
+                                            Cookies & Sessions
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Transaction"
+                                           asp-action="Index">
+                                            Database Transactions
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="ADOConnected"
+                                           asp-action="Index">
+                                            ADO.NET Connected
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="ADODisconnected"
+                                           asp-action="Index">
+                                            ADO.NET Disconnected
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="SQLInjectionDemo"
+                                           asp-action="Index">
+                                            SQL Injection Prevention
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+                        }
+                    }
+
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Dashboard"
+                               asp-action="Index">
+                                Dashboard
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole("Employee"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="EmployeeProfile"
+                                   asp-action="MyProfile">
+                                    My Profile
+                                </a>
+                            </li>
+                        }
 
                         <li class="nav-item">
                             <span class="nav-link text-info">
@@ -68,13 +246,12 @@
                         <li class="nav-item">
                             <form asp-controller="Account"
                                   asp-action="Logout"
-                                  method="post">
-
+                                  method="post"
+                                  class="d-inline">
                                 <button type="submit"
-                                        class="btn btn-outline-light ms-2">
+                                        class="btn btn-outline-light btn-sm ms-lg-2">
                                     Logout
                                 </button>
-
                             </form>
                         </li>
                     }

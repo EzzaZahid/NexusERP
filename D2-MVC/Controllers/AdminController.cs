@@ -1,4 +1,4 @@
-﻿
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -21,8 +21,7 @@ namespace NexusERP_D2.Controllers
         // Display all users
         public async Task<IActionResult> Index()
         {
-            var users = _userManager.Users.ToList();
-
+            var users = await _userManager.Users.ToListAsync();
             var model = new UserManagementViewModel();
 
             foreach (var user in users)
