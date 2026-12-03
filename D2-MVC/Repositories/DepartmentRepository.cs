@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using NexusERP_D2.Data;
 using NexusERP_D2.Models;
 
@@ -8,18 +9,34 @@ namespace NexusERP_D2.Repositories
     public class DepartmentRepository : IDepartmentRepository
     {
         private readonly ApplicationDbContext _context;
+        private readonly IMemoryCache _cache;
 
-        public DepartmentRepository(ApplicationDbContext context)
+        private const string DepartmentsCacheKey = "Departments_All";
+
+        public DepartmentRepository(
+            ApplicationDbContext context,
+            IMemoryCache cache)
         {
             _context = context;
+            _cache = cache;
         }
 
         public async Task<List<Department>> GetAllAsync()
         {
-            return await _context.Departments
-                .AsNoTracking()
-                .OrderBy(d => d.Name)
-                .ToListAsync();
+            var departments = await _cache.GetOrCreateAsync(
+                DepartmentsCacheKey,
+                async entry =>
+                {
+                    entry.AbsoluteExpirationRelativeToNow =
+                        TimeSpan.FromMinutes(10);
+
+                    return await _context.Departments
+                        .AsNoTracking()
+                        .OrderBy(d => d.Name)
+                        .ToListAsync();
+                });
+
+            return departments ?? new List<Department>();
         }
 
         public async Task<Department?> GetByIdAsync(int id)
@@ -31,11 +48,15 @@ namespace NexusERP_D2.Repositories
         {
             _context.Departments.Add(department);
             await _context.SaveChangesAsync();
+
+            _cache.Remove(DepartmentsCacheKey);
         }
 
-        public async Task UpdateAsync(Department department, string oldName)
+        public async Task UpdateAsync(
+            Department department, string oldName)
         {
-            // Keep existing employee records consistent when a department is renamed.
+            // Keep existing employee records consistent when
+            // a department is renamed.
             var employees = await _context.Employees
                 .Where(e => e.Department == oldName)
                 .ToListAsync();
@@ -47,12 +68,16 @@ namespace NexusERP_D2.Repositories
 
             _context.Departments.Update(department);
             await _context.SaveChangesAsync();
+
+            _cache.Remove(DepartmentsCacheKey);
         }
 
         public async Task DeleteAsync(Department department)
         {
             _context.Departments.Remove(department);
             await _context.SaveChangesAsync();
+
+            _cache.Remove(DepartmentsCacheKey);
         }
 
         public async Task<bool> ExistsByNameAsync(

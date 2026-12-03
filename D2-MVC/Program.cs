@@ -5,6 +5,7 @@ using NexusERP_D2.Authorization;
 using NexusERP_D2.Data;
 using NexusERP_D2.Models;
 using NexusERP_D2.Repositories;
+using Microsoft.Extensions.Caching.Memory;
 namespace NexusERP_D2
 {
     public class Program
@@ -21,6 +22,11 @@ namespace NexusERP_D2
             builder.Services.AddDbContext<ApplicationDbContext>(
                 options =>
                     options.UseSqlServer(connectionString));
+
+            // Generic Repository Pattern
+            builder.Services.AddScoped(
+                typeof(IGenericRepository<>),
+                typeof(GenericRepository<>));
             //
             builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
             //
@@ -44,6 +50,9 @@ namespace NexusERP_D2
 
             // SignalR
             builder.Services.AddSignalR();
+            //
+            // In-Memory Cache
+            builder.Services.AddMemoryCache();
             ////
             builder.Services.AddAuthorization(options =>
             {

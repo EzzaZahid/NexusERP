@@ -4,6 +4,12 @@
 
 <div class="container py-5">
 
+
+    @await Component.InvokeAsync("DashboardStats")
+
+    @await Component.InvokeAsync("UpcomingTasks")
+
+
     <div class="mb-4">
         <h2 class="fw-bold">Admin Dashboard</h2>
         <p class="text-muted">

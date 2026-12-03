@@ -8,16 +8,16 @@
     <RootNamespace>NexusERP_D2</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.1.89" />
-    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="9.0.20" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.20" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="9.0.20" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.20" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.20" />
-  </ItemGroup>
-
+	<ItemGroup>
+		<PackageReference Include="Dapper" Version="2.1.89" />
+		<PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="9.0.20" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.20" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="9.0.20" />
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.20" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.20" />
+		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="9.0.21" />
+	</ItemGroup>
   <ItemGroup>
     <Folder Include="Views\HR\" />
     <Folder Include="Views\Accountant\" />

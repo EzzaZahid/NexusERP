@@ -1,0 +1,71 @@
+﻿@model NexusERP_D2.ViewModels.DashboardStatsViewModel
+
+<div class="row g-3 mb-5">
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Total Employees</h6>
+                <h2 class="fw-bold text-primary">
+                    @Model.TotalEmployees
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Departments</h6>
+                <h2 class="fw-bold text-success">
+                    @Model.TotalDepartments
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Total Clients</h6>
+                <h2 class="fw-bold text-info">
+                    @Model.TotalClients
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Total Projects</h6>
+                <h2 class="fw-bold text-warning">
+                    @Model.TotalProjects
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Total Tasks</h6>
+                <h2 class="fw-bold text-dark">
+                    @Model.TotalTasks
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Uncompleted Tasks</h6>
+                <h2 class="fw-bold text-danger">
+                    @Model.PendingTasks
+                </h2>
+            </div>
+        </div>
+    </div>
+
+</div>
